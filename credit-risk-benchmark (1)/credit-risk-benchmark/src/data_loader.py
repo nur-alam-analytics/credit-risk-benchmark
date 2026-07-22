@@ -9,8 +9,7 @@ Without this, "load the CSV" logic (and its assumptions about column names,
 types, and target encoding) ends up copy-pasted across training scripts,
 notebooks, and the API — and drifts out of sync.
 
-Concepts used here: data validation, schema checks (Python Mastery Handbook,
-Chapter 14 — "testing ML code specifically").
+
 """
 
 from pathlib import Path

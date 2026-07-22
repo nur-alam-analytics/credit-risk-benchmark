@@ -1,0 +1,46 @@
+[
+  {
+    "model_a": "SVM",
+    "model_b": "LogisticRegression",
+    "mean_diff": 0.006728587209899293,
+    "p_value": 0.016606933638194245,
+    "test_used": "paired t-test",
+    "cohens_d": 0.5150470794219816,
+    "ci_low": 0.0013360232990875355,
+    "ci_high": 0.012121151120711049,
+    "significant": true
+  },
+  {
+    "model_a": "SVM",
+    "model_b": "XGBoost",
+    "mean_diff": 0.007406800676124327,
+    "p_value": 0.0530248164615541,
+    "test_used": "paired t-test",
+    "cohens_d": 0.40702736076797486,
+    "ci_low": -0.00010467729079924673,
+    "ci_high": 0.014918278643047901,
+    "significant": false
+  },
+  {
+    "model_a": "XGBoost",
+    "model_b": "RandomForest",
+    "mean_diff": 0.01664543656555287,
+    "p_value": 2.3822017504833994e-05,
+    "test_used": "paired t-test",
+    "cohens_d": 1.0440299844558207,
+    "ci_low": 0.01006430516189464,
+    "ci_high": 0.023226567969211104,
+    "significant": true
+  },
+  {
+    "model_a": "SVM",
+    "model_b": "KNN",
+    "mean_diff": 0.19332728607182192,
+    "p_value": 5.413001227305716e-20,
+    "test_used": "paired t-test",
+    "cohens_d": 5.685511266698184,
+    "ci_low": 0.17929133085406704,
+    "ci_high": 0.2073632412895768,
+    "significant": true
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "winner": "SVM",
+  "runner_up": "LogisticRegression",
+  "leaderboard": [
+    {
+      "model": "SVM",
+      "mean_f1": 0.6425,
+      "std": 0.0219,
+      "ci_95_low": 0.6334,
+      "ci_95_high": 0.6515
+    },
+    {
+      "model": "LogisticRegression",
+      "mean_f1": 0.6358,
+      "std": 0.0215,
+      "ci_95_low": 0.6269,
+      "ci_95_high": 0.6447
+    },
+    {
+      "model": "XGBoost",
+      "mean_f1": 0.6351,
+      "std": 0.0171,
+      "ci_95_low": 0.628,
+      "ci_95_high": 0.6422
+    },
+    {
+      "model": "RandomForest",
+      "mean_f1": 0.6184,
+      "std": 0.0236,
+      "ci_95_low": 0.6087,
+      "ci_95_high": 0.6282
+    },
+    {
+      "model": "NeuralNet",
+      "mean_f1": 0.5789,
+      "std": 0.0368,
+      "ci_95_low": 0.5637,
+      "ci_95_high": 0.5941
+    },
+    {
+      "model": "KNN",
+      "mean_f1": 0.4492,
+      "std": 0.0287,
+      "ci_95_low": 0.4373,
+      "ci_95_high": 0.461
+    }
+  ],
+  "winner_vs_runner_up": {
+    "test_used": "paired t-test",
+    "p_value": 0.016606933638194245,
+    "cohens_d": 0.5150470794219816,
+    "ci_95": [
+      0.0013360232990875355,
+      0.012121151120711049
+    ],
+    "significant": true
+  }
+}

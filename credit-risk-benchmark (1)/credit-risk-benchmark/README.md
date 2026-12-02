@@ -1,7 +1,7 @@
 # Credit Risk Benchmark
 
-**A statistically rigorous ML model benchmarking framework — applied to real
-credit risk prediction.**
+**A reproducible ML model comparison framework — applied to a public
+credit-scoring dataset, with explicit limits on statistical inference and lending use.**
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-blue)
@@ -17,10 +17,11 @@ draw, and two models that are genuinely close in quality can swap rankings
 purely by chance. This project instead treats "which model is actually
 better?" as the same kind of question an A/B test answers: it runs
 **repeated stratified cross-validation** to get a real distribution of
-scores per model, then applies **paired significance testing, effect sizes,
-and confidence intervals** before declaring a winner — and reports when two
-models are statistically indistinguishable rather than forcing a false
-ranking between them.
+scores per model, then summarizes score variation and includes exploratory paired
+comparisons. Because repeated cross-validation folds are dependent, the
+current fold-wise tests and confidence intervals are descriptive diagnostics,
+not confirmatory significance tests. The project documents this limitation
+rather than treating repeated folds as independent observations.
 
 It's applied here to a real, public credit-scoring dataset (4,454 loan
 applicants, genuine missing data, realistic class imbalance) — not a
@@ -61,11 +62,12 @@ flowchart TD
     K --> L[docker-compose:<br/>API + MLflow UI]
 ```
 
-## Real Benchmark Results
+## Saved Benchmark Results
 
 Run with 5-fold × 5-repeat stratified cross-validation (25 fold-scores per
-model) on the full dataset. These are the **actual, unmodified output** of
-`python -m src.train` — reproducible by running it yourself.
+model) on the full dataset. These are the **saved outputs** from `python -m src.train`. They summarize
+the current repeated-CV run; see the inference caveat below before interpreting
+the pairwise statistics.
 
 | Model | Mean F1 | Std | 95% CI |
 | --- | --- | --- | --- |
@@ -76,24 +78,31 @@ model) on the full dataset. These are the **actual, unmodified output** of
 | Neural Net (MLP) | 0.5789 | 0.0368 | [0.5637, 0.5941] |
 | KNN | 0.4492 | 0.0287 | [0.4373, 0.4610] |
 
-### Statistical Significance — Not Just the Ranking
+### Exploratory Pairwise Comparisons — Not Confirmatory Inference
 
-| Comparison | p-value | Cohen's d | 95% CI on difference | Verdict |
+| Comparison | Exploratory p-value* | Cohen's d* | Fold-wise 95% CI* | Descriptive reading |
 | --- | --- | --- | --- | --- |
-| SVM vs. Logistic Regression | 0.0166 | 0.515 (medium) | [0.0013, 0.0121] | **Significant** — SVM's edge is real, but modest |
-| SVM vs. XGBoost | 0.0530 | 0.407 (small-medium) | [-0.0001, 0.0149] | **Not significant** — statistically indistinguishable |
-| XGBoost vs. Random Forest | <0.0001 | 1.044 (large) | [0.0101, 0.0232] | **Significant** — a real, substantial gap |
-| SVM vs. KNN | <0.0001 | 5.686 (huge) | [0.1793, 0.2074] | **Significant** — KNN is clearly outmatched |
+| SVM vs. Logistic Regression | 0.0166 | 0.515 (medium) | [0.0013, 0.0121] | SVM has the higher mean in these folds |
+| SVM vs. XGBoost | 0.0530 | 0.407 (small-medium) | [-0.0001, 0.0149] | Small observed difference; interval crosses zero |
+| XGBoost vs. Random Forest | <0.0001 | 1.044 (large) | [0.0101, 0.0232] | XGBoost has the higher mean in these folds |
+| SVM vs. KNN | <0.0001 | 5.686 (huge) | [0.1793, 0.2074] | Large observed separation in these folds |
 
-**The honest takeaway:** SVM wins the leaderboard, but its lead over
-XGBoost is *not* statistically significant (p=0.053 — just over the
-conventional 0.05 threshold). A less rigorous project would report "SVM is
-the best model" as fact. The statistically correct conclusion is that SVM
-and XGBoost are tied within the noise of this dataset's size, and the
-choice between them should be made on other grounds (inference latency,
-interpretability, deployment constraints) — see
+*Important inference limitation:* the values above reproduce the
+existing fold-wise paired tests and intervals. Repeated k-fold CV reuses
+observations across training sets, so its 25 fold scores are correlated.
+The ordinary paired t-test/Wilcoxon procedures and standard t intervals
+used to generate these values do not account for that dependence; the
+four displayed comparisons are also unadjusted for multiple testing.
+Consequently, their p-values and intervals must **not** be interpreted as
+valid confirmatory evidence of statistical significance.
+
+The defensible result is descriptive: SVM has the highest mean F1 in the
+saved benchmark, while XGBoost is close. A corrected resampling procedure
+or an untouched external test set is needed before claiming a statistically
+reliable winner. The final model-selection CV also serves as the reported
+performance estimate, so selection optimism remains possible. See
 [`docs/04_statistical_benchmarking.md`](docs/04_statistical_benchmarking.md)
-for the full reasoning.
+for the full explanation.
 
 ### Bias-Variance Diagnostics
 
@@ -204,11 +213,18 @@ just what the code does:
   to a non-technical stakeholder (or a loan applicant asking "why was I
   denied?") — important for a real credit-risk deployment, not just
   optional polish.
-- **A proper held-out test set**, evaluated exactly once at the very end,
-  in addition to the cross-validation used for model selection — the
-  current design uses CV for both selection and reporting, which is
-  standard practice but a true nested CV or held-out set would be more
-  rigorous still.
+- **A leakage-safe, untouched final test set or nested CV**, with the
+  model-selection process kept separate from final performance reporting.
+  The current workflow uses the same repeated CV results to rank models and
+  report performance, which can make the selected winner's score optimistic.
+- **Dependence-aware statistical comparison and multiplicity control.**
+  Repeated CV fold scores are correlated, and the saved pairwise p-values
+  are unadjusted across comparisons. Use a corrected resampling method or
+  independent external evaluation before making confirmatory claims.
+- **Threshold selection and probability calibration.** The API's 0.5
+  cutoff is an illustrative default, not a lending policy. Evaluate
+  calibration and compare thresholds using explicit error costs, approval
+  constraints and fairness analysis before any decision-support use.
 - **Data/prediction drift monitoring** once deployed — a credit-risk model
   trained on one economic period will not stay accurate indefinitely; see
   the Python Mastery Handbook's note on this exact issue.

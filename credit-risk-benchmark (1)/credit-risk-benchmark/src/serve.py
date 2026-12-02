@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 from src.features import add_engineered_features
 
 MODEL_PATH = Path("results/best_model.pkl")
+DEFAULT_DECISION_THRESHOLD = 0.5  # illustrative only; not optimized for lending outcomes
 
 app = FastAPI(
     title="Credit Risk Benchmark API",
@@ -91,8 +92,9 @@ class CreditApplication(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    risk_probability: float
-    predicted_label: str
+    risk_probability: float = Field(description="Model-estimated probability for the 'bad' class; calibration has not been independently evaluated.")
+    predicted_label: str = Field(description="Illustrative label using the fixed default threshold; not a lending decision.")
+    decision_threshold: float = Field(description="Fixed 0.5 software default; not optimized for lending costs or policy.")
     model_used: str
 
 
@@ -144,6 +146,7 @@ def predict(application: CreditApplication):
 
     return PredictionResponse(
         risk_probability=round(float(probability), 4),
-        predicted_label="bad" if probability > 0.5 else "good",
+        predicted_label="bad" if probability > DEFAULT_DECISION_THRESHOLD else "good",
+        decision_threshold=DEFAULT_DECISION_THRESHOLD,
         model_used=type(model.named_steps["model"]).__name__,
     )

@@ -51,6 +51,7 @@ def test_predict_response_has_expected_fields():
     assert "risk_probability" in body
     assert "predicted_label" in body
     assert "model_used" in body
+    assert body["decision_threshold"] == 0.5
 
 
 def test_predict_probability_is_in_valid_range():

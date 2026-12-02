@@ -68,7 +68,7 @@ confidently wrong predictions with no error message at all. See the
 Python Mastery Handbook's Appendix D1 case study for a real story about
 exactly this failure mode.
 
-## Returning a Probability, Not Just a Label
+## Returning a Model-Estimated Probability, Not Just a Label
 
 ```python
 return PredictionResponse(
@@ -78,11 +78,17 @@ return PredictionResponse(
 )
 ```
 
-We return both. A caller who needs a stricter risk threshold for larger
-loan amounts (a very realistic business requirement) can apply their OWN
-cutoff to `risk_probability` — being locked into our hardcoded 0.5
-threshold would make the API less useful for exactly the kind of nuanced
-decision credit risk scoring actually requires.
+The endpoint returns the model's estimated probability and a label created
+using a fixed 0.5 cutoff. That cutoff is an illustrative software default,
+not a threshold selected from lending economics or regulatory requirements.
+The project has not demonstrated probability calibration, cost-sensitive
+threshold optimization, fairness across applicant groups, or performance
+on a current lender population. A returned probability must not be treated
+as a calibrated default likelihood, and the label must not be used as an
+automated approval or rejection decision. Before any decision-support use,
+evaluate calibration, false-positive/false-negative costs, subgroup
+performance, adverse-action explanation requirements and applicable
+regulation with qualified risk and compliance teams.
 
 ## Try It Yourself
 
